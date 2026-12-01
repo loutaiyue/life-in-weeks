@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>人生格子 · 一格一周</title>
+  <meta name="description" content="把你的人生画成格子，一格代表一周。" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 手绘抖动滤镜 -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="wobble">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="3" />
+      <feDisplacementMap in="SourceGraphic" scale="3" />
+    </filter>
+  </svg>
+
+  <div class="night-stars" id="nightStars" aria-hidden="true"></div>
+
+  <main class="page">
+    <header class="hero">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换白天 / 夜晚" title="点我切换白天 / 夜晚">
+        <svg class="doodle sun" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="12" fill="#f6c35b" stroke="#4a3a2c" stroke-width="2.5" />
+          <path d="M32 6v9M32 49v9M6 32h9M49 32h9M13 13l6 6M45 45l6 6M51 13l-6 6M19 45l-6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none" />
+          <path d="M27 31q1.5-2 3 0M34 31q1.5-2 3 0M28 36q4 3 8 0" stroke="#4a3a2c" stroke-width="1.8" stroke-linecap="round" fill="none" />
+        </svg>
+        <svg class="doodle moon" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M40 10a22 22 0 1 0 16 30a18 18 0 1 1-16-30z" fill="#ffe2a0" stroke="#2a2216" stroke-width="2.5" stroke-linejoin="round" />
+          <path d="M26 34q1.5 1.6 3 0M35 38q1.5 1.6 3 0M29 43q4 2.5 7 -.5" stroke="#2a2216" stroke-width="1.8" stroke-linecap="round" fill="none" />
+          <circle cx="22" cy="42" r="2.2" fill="#ffb38a" /><circle cx="40" cy="46" r="2.2" fill="#ffb38a" />
+        </svg>
+      </button>
+      <h1>人生格子</h1>
+      <svg class="doodle sparkle" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M18 4q2 12 14 14q-12 2-14 14q-2-12-14-14q12-2 14-14z" fill="#ffe3b8" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+        <path d="M38 28q1 6 7 7q-6 1-7 7q-1-6-7-7q6-1 7-7z" fill="#e07a4f" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+      </svg>
+      <p class="sub">一格是一周，一行是一年。</p>
+    </header>
+
+    <!-- 时间进度条 -->
+    <section class="card progress" aria-label="时间进度">
+      <div class="bar-row" data-unit="day">
+        <span class="bar-label">今天</span>
+        <div class="bar"><div class="bar-fill"></div></div>
+        <span class="bar-pct">0%</span>
+      </div>
+      <div class="bar-row" data-unit="week">
+        <span class="bar-label">本周</span>
+        <div class="bar"><div class="bar-fill"></div></div>
+        <span class="bar-pct">0%</span>
+      </div>
+      <div class="bar-row" data-unit="month">
+        <span class="bar-label">本月</span>
+        <div class="bar"><div class="bar-fill"></div></div>
+        <span class="bar-pct">0%</span>
+      </div>
+      <div class="bar-row" data-unit="year">
+        <span class="bar-label" id="yearLabel">今年</span>
+        <div class="bar"><div class="bar-fill"></div></div>
+        <span class="bar-pct">0%</span>
+      </div>
+      <p class="note" id="note"></p>
+    </section>
+
+    <!-- 人生格子 -->
+    <section class="card life" aria-label="人生格子">
+      <div class="life-head">
+        <p class="stats" id="stats">先告诉我你的生日吧。</p>
+        <div class="actions">
+          <button class="btn" id="saveCard" type="button">保存卡片</button>
+          <button class="btn ghost" id="editBirth" type="button">改生日</button>
+        </div>
+      </div>
+
+      <div class="grid-wrap" id="gridWrap">
+        <canvas id="grid"></canvas>
+        <div class="now-dot" id="nowDot" hidden></div>
+        <div class="here" id="here" hidden>
+          <svg viewBox="0 0 40 24" aria-hidden="true"><path d="M38 6q-16-6-30 8M8 14l1-8M8 14l7 1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <span>你在这里</span>
+        </div>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+
+      <div class="legend">
+        <span><i class="sw past"></i>走过的周</span>
+        <span><i class="sw now"></i>这一周</span>
+        <span><i class="sw future"></i>还没来的周</span>
+      </div>
+    </section>
+
+    <!-- 人生节点 -->
+    <section class="card milestones" aria-label="人生节点">
+      <h2>
+        <svg class="doodle pencil" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M8 32l3-9L28 6l6 6-17 17z" fill="#f6c35b" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+          <path d="M8 32l3-9 6 6z" fill="#f3d9b5" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+          <path d="M25 9l6 6" stroke="currentColor" stroke-width="2" />
+        </svg>
+        在格子上留个记号
+      </h2>
+      <form id="msForm" class="ms-form">
+        <input type="date" id="msDate" required />
+        <input type="text" id="msLabel" placeholder="比如：第一次看海" maxlength="20" required />
+        <div class="colors" id="msColors" role="radiogroup" aria-label="颜色"></div>
+        <button class="btn" type="submit">记下来</button>
+      </form>
+      <ul class="ms-list" id="msList"></ul>
+    </section>
+
+    <footer class="foot">
+      <svg class="doodle sprout" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 44V22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M24 26q-14 0-16-14q14 0 16 14z" fill="#9cc58f" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+        <path d="M24 22q2-12 16-12q-2 12-16 12z" fill="#b9d9a8" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+        <path d="M14 44h20" stroke="#8a7560" stroke-width="2.4" stroke-linecap="round" />
+      </svg>
+      <span>按 90 岁计算 · 数据只存在你的浏览器里</span>
+    </footer>
+  </main>
+
+  <!-- 生日弹窗 -->
+  <dialog id="birthDialog" class="card dialog">
+    <form method="dialog" id="birthForm">
+      <h2>你是哪天出生的？</h2>
+      <input type="date" id="birthInput" required />
+      <div class="dialog-actions">
+        <button class="btn" type="submit">好了</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
